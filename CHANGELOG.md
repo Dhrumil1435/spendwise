@@ -2,6 +2,11 @@
 
 All notable milestone changes to **SpendWise** are documented here.
 
+## [1.0.0] - 2026-12-25 — Milestone 10: Final Testing, Security & Documentation
+- Added comprehensive security tests (`server/tests/security.test.js`) covering NoSQL operator sanitization, unauthenticated route protection, malformed ObjectId handling, and strict cross-user isolation.
+- Added client persistence and export tests (`client/tests/exportAndPersistence.test.js`) verifying IndexedDB close/reopen durability and CSV export generation.
+- Completed full project documentation (`README.md`, `DATABASE_SCHEMA.md`, `API_DOCUMENTATION.md`, `OFFLINE_SYNC.md`, `TESTING.md`, `DEVELOPMENT.md`).
+
 ## [0.9.0] - 2026-12-25 — Milestone 9: Cloud Synchronization & Recovery
 - Added `SyncDevice` Mongoose collection with `(userId, deviceId)` compound uniqueness.
 - Implemented `/api/sync` (`push`, `pull`, `devices`, `backup`, `restore`) with idempotency deduplication, optimistic version conflict detection, and multi-device recovery.
