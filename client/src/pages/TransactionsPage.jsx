@@ -13,6 +13,8 @@ import {
 import { api, extractApiError } from '../services/api';
 import { formatCurrency, paiseToRupees } from '../utils/currency';
 import { TransactionModal } from '../components/transactions/TransactionModal';
+import { ConfirmDialog } from '../components/common/ConfirmDialog';
+import { useToast } from '../context/ToastContext';
 
 export function TransactionsPage() {
   const [transactions, setTransactions] = useState([]);
@@ -35,6 +37,8 @@ export function TransactionsPage() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTx, setEditingTx] = useState(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const { showToast } = useToast();
 
   const loadMetadata = useCallback(async () => {
     const [accRes, catRes] = await Promise.allSettled([
@@ -86,18 +90,22 @@ export function TransactionsPage() {
   const handleSave = async (payload) => {
     if (editingTx) {
       await api.put(`/transactions/${editingTx._id}`, payload);
+      showToast('Transaction updated', 'success');
     } else {
       await api.post('/transactions', {
         ...payload,
         idempotencyKey: `tx_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
       });
+      showToast('Transaction saved', 'success');
     }
     await Promise.all([loadTransactions(), loadMetadata()]);
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Delete this transaction and reverse its account balance impact?')) return;
-    await api.delete(`/transactions/${id}`);
+  const handleDeleteConfirmed = async () => {
+    if (!confirmDeleteId) return;
+    await api.delete(`/transactions/${confirmDeleteId}`);
+    setConfirmDeleteId(null);
+    showToast('Transaction deleted and balance restored', 'info');
     await Promise.all([loadTransactions(), loadMetadata()]);
   };
 
@@ -278,102 +286,171 @@ export function TransactionsPage() {
           </button>
         </div>
       ) : (
-        <div className="sw-card p-0 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-surface-border bg-surface-elevated/60 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                  <th className="py-3 px-4">Transaction</th>
-                  <th className="py-3 px-4">Category</th>
-                  <th className="py-3 px-4">Account</th>
-                  <th className="py-3 px-4">Method</th>
-                  <th className="py-3 px-4">Date</th>
-                  <th className="py-3 px-4 text-right">Amount</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-surface-border text-sm">
-                {transactions.map((tx) => {
-                  const Icon =
-                    tx.type === 'income' ? ArrowDownLeft : tx.type === 'transfer' ? ArrowRightLeft : ArrowUpRight;
-                  const amountColor =
-                    tx.type === 'income'
-                      ? 'text-emerald-600 dark:text-emerald-400'
-                      : tx.type === 'transfer'
-                      ? 'text-brand-accent'
-                      : 'text-rose-600 dark:text-rose-400';
-
-                  return (
-                    <tr key={tx._id} className="hover:bg-surface-elevated/40 transition">
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-3">
-                          <div className="h-8 w-8 rounded-lg bg-surface-elevated flex items-center justify-center shrink-0">
-                            <Icon className={`h-4 w-4 ${amountColor}`} />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="font-semibold truncate max-w-[200px]">
-                              {tx.description || tx.merchant || tx.categoryName || tx.type}
-                            </p>
-                            {tx.merchant && tx.description && (
-                              <p className="text-xs text-ink-muted truncate">{tx.merchant}</p>
-                            )}
-                          </div>
-                        </div>
-                      </td>
-                      <td className="py-3 px-4 text-xs">
-                        <span className="rounded-lg bg-surface-elevated px-2.5 py-1 font-medium">
-                          {tx.type === 'transfer' ? 'Transfer' : tx.categoryName || 'Uncategorized'}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 text-xs text-ink-muted">
-                        {tx.accountId?.name || 'Account'}
-                        {tx.type === 'transfer' && tx.destinationAccountId?.name
-                          ? ` → ${tx.destinationAccountId.name}`
-                          : ''}
-                      </td>
-                      <td className="py-3 px-4 text-xs capitalize text-ink-muted">
-                        {tx.paymentMethod.replace('_', ' ')}
-                      </td>
-                      <td className="py-3 px-4 text-xs text-ink-muted whitespace-nowrap">
-                        {new Date(tx.date).toLocaleDateString('en-IN', {
-                          day: '2-digit',
-                          month: 'short',
-                          year: 'numeric',
-                        })}
-                      </td>
-                      <td className={`py-3 px-4 text-right font-bold tabular-money whitespace-nowrap ${amountColor}`}>
-                        {tx.type === 'income' ? '+' : tx.type === 'expense' ? '-' : ''}
-                        {formatCurrency(tx.amountPaise)}
-                      </td>
-                      <td className="py-3 px-4 text-right whitespace-nowrap">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditingTx(tx);
-                            setModalOpen(true);
-                          }}
-                          className="sw-btn-ghost p-1.5"
-                          aria-label="Edit transaction"
-                        >
-                          <Edit3 className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(tx._id)}
-                          className="sw-btn-ghost p-1.5 text-rose-500 hover:text-rose-600"
-                          aria-label="Delete transaction"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+        <>
+          {/* Mobile Touch-Friendly Card View */}
+          <div className="space-y-3 md:hidden">
+            {transactions.map((tx) => {
+              const amountColor =
+                tx.type === 'income'
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : tx.type === 'transfer'
+                  ? 'text-brand-accent'
+                  : 'text-rose-600 dark:text-rose-400';
+              return (
+                <div key={tx._id} className="sw-card p-4 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-sm truncate">
+                        {tx.description || tx.merchant || tx.categoryName || tx.type}
+                      </p>
+                      <p className="text-xs text-ink-muted">
+                        {tx.type === 'transfer' ? 'Transfer' : tx.categoryName || 'Uncategorized'} · {tx.accountId?.name || 'Account'}
+                      </p>
+                    </div>
+                    <span className={`tabular-money text-sm font-bold shrink-0 ${amountColor}`}>
+                      {tx.type === 'income' ? '+' : tx.type === 'expense' ? '-' : ''}
+                      {formatCurrency(tx.amountPaise)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between pt-2 border-t border-surface-border text-xs text-ink-muted">
+                    <span>
+                      {new Date(tx.date).toLocaleDateString('en-IN')} · {tx.paymentMethod.replace('_', ' ')}
+                    </span>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingTx(tx);
+                          setModalOpen(true);
+                        }}
+                        className="sw-btn-ghost p-1.5"
+                        aria-label="Edit transaction"
+                      >
+                        <Edit3 className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(tx._id)}
+                        className="sw-btn-ghost p-1.5 text-rose-500"
+                        aria-label="Delete transaction"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
-        </div>
+
+          {/* Desktop Table View */}
+          <div className="hidden md:block sw-card p-0 overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-surface-border bg-surface-elevated/60 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                    <th className="py-3 px-4">Transaction</th>
+                    <th className="py-3 px-4">Category</th>
+                    <th className="py-3 px-4">Account</th>
+                    <th className="py-3 px-4">Method</th>
+                    <th className="py-3 px-4">Date</th>
+                    <th className="py-3 px-4 text-right">Amount</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-surface-border text-sm">
+                  {transactions.map((tx) => {
+                    const Icon =
+                      tx.type === 'income' ? ArrowDownLeft : tx.type === 'transfer' ? ArrowRightLeft : ArrowUpRight;
+                    const amountColor =
+                      tx.type === 'income'
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : tx.type === 'transfer'
+                        ? 'text-brand-accent'
+                        : 'text-rose-600 dark:text-rose-400';
+
+                    return (
+                      <tr key={tx._id} className="hover:bg-surface-elevated/40 transition">
+                        <td className="py-3 px-4">
+                          <div className="flex items-center gap-3">
+                            <div className="h-8 w-8 rounded-lg bg-surface-elevated flex items-center justify-center shrink-0">
+                              <Icon className={`h-4 w-4 ${amountColor}`} />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="font-semibold truncate max-w-[200px]">
+                                {tx.description || tx.merchant || tx.categoryName || tx.type}
+                              </p>
+                              {tx.merchant && tx.description && (
+                                <p className="text-xs text-ink-muted truncate">{tx.merchant}</p>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-3 px-4 text-xs">
+                          <span className="rounded-lg bg-surface-elevated px-2.5 py-1 font-medium">
+                            {tx.type === 'transfer' ? 'Transfer' : tx.categoryName || 'Uncategorized'}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-xs text-ink-muted">
+                          {tx.accountId?.name || 'Account'}
+                          {tx.type === 'transfer' && tx.destinationAccountId?.name
+                            ? ` → ${tx.destinationAccountId.name}`
+                            : ''}
+                        </td>
+                        <td className="py-3 px-4 text-xs capitalize text-ink-muted">
+                          {tx.paymentMethod.replace('_', ' ')}
+                        </td>
+                        <td className="py-3 px-4 text-xs text-ink-muted whitespace-nowrap">
+                          {new Date(tx.date).toLocaleDateString('en-IN', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric',
+                          })}
+                        </td>
+                        <td className={`py-3 px-4 text-right font-bold tabular-money whitespace-nowrap ${amountColor}`}>
+                          {tx.type === 'income' ? '+' : tx.type === 'expense' ? '-' : ''}
+                          {formatCurrency(tx.amountPaise)}
+                        </td>
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingTx(tx);
+                              setModalOpen(true);
+                            }}
+                            className="sw-btn-ghost p-1.5"
+                            aria-label="Edit transaction"
+                          >
+                            <Edit3 className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(tx._id)}
+                            className="sw-btn-ghost p-1.5 text-rose-500 hover:text-rose-600"
+                            aria-label="Delete transaction"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
       )}
+
+      <ConfirmDialog
+        open={Boolean(confirmDeleteId)}
+        title="Delete Transaction"
+        message="This will remove the transaction and reverse its balance impact on the associated account(s)."
+        confirmLabel="Delete"
+        danger
+        onConfirm={handleDeleteConfirmed}
+        onCancel={() => setConfirmDeleteId(null)}
+      />
 
       <TransactionModal
         open={modalOpen}

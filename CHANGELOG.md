@@ -2,6 +2,12 @@
 
 All notable milestone changes to **SpendWise** are documented here.
 
+## [0.7.0] - 2026-12-25 — Milestone 7: Responsive UI & Themes
+- Added `ToastProvider` and accessible `ConfirmDialog` for non-blocking feedback and safe destructive confirmations.
+- Enhanced `AppLayout` with a slide-over mobile navigation drawer (exposing Settings, Notifications, and Sign out on mobile), unread notification badge counter, and profile-synced theme toggle.
+- Added responsive mobile touch-friendly transaction cards alongside the desktop ledger table.
+- Added React Testing Library tests for dark/light theme persistence and desktop/mobile navigation rendering.
+
 ## [0.6.0] - 2026-12-25 — Milestone 6: Dashboard & Financial Analytics
 - Implemented `/api/analytics` (`dashboard`, `monthly`, `yearly`) aggregating actual database records while excluding transfers from income and expense metrics.
 - Built `DashboardPage` with live summary cards, quick actions, account overview, Recharts charts (6-month Income vs Expenses, Category Donut, Daily Spending Area), spending insights, and recent transactions.
