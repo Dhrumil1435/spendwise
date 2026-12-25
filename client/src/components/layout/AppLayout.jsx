@@ -13,10 +13,16 @@ import {
   Bell,
   Menu,
   X,
+  RefreshCw,
+  WifiOff,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
 } from 'lucide-react';
 import { BrandLogo } from '../common/BrandLogo';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import { useSync } from '../../context/SyncContext';
 import { AppLockOverlay } from '../auth/AppLockOverlay';
 import { api } from '../../services/api';
 
@@ -32,6 +38,7 @@ const navItems = [
 export function AppLayout() {
   const { user, logout, updateProfile } = useAuth();
   const { effectiveTheme, toggleTheme } = useTheme();
+  const { syncStatus, pendingCount, syncNow } = useSync();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -184,6 +191,45 @@ export function AppLayout() {
             <p className="text-xs font-medium text-ink-muted">Personal Finance Workspace</p>
           </div>
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={syncNow}
+              title="Click to sync now"
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold border transition ${
+                syncStatus === 'offline'
+                  ? 'border-slate-400/40 bg-slate-500/10 text-ink-muted'
+                  : syncStatus === 'failed'
+                  ? 'border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                  : syncStatus === 'pending' || syncStatus === 'syncing'
+                  ? 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                  : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+              }`}
+            >
+              {syncStatus === 'offline' ? (
+                <WifiOff className="h-3.5 w-3.5" />
+              ) : syncStatus === 'failed' ? (
+                <AlertCircle className="h-3.5 w-3.5" />
+              ) : syncStatus === 'syncing' ? (
+                <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+              ) : syncStatus === 'pending' ? (
+                <Clock className="h-3.5 w-3.5" />
+              ) : (
+                <CheckCircle2 className="h-3.5 w-3.5" />
+              )}
+              <span>
+                {syncStatus === 'offline'
+                  ? pendingCount > 0
+                    ? `Offline (${pendingCount} pending)`
+                    : 'Offline'
+                  : syncStatus === 'failed'
+                  ? `Sync failed (${pendingCount})`
+                  : syncStatus === 'syncing'
+                  ? 'Syncing...'
+                  : syncStatus === 'pending'
+                  ? `Pending (${pendingCount})`
+                  : 'Synced'}
+              </span>
+            </button>
             <button
               type="button"
               onClick={handleToggleTheme}

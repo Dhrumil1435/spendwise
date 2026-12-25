@@ -15,6 +15,18 @@ import { formatCurrency, paiseToRupees } from '../utils/currency';
 import { TransactionModal } from '../components/transactions/TransactionModal';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { useToast } from '../context/ToastContext';
+import { useAuth } from '../context/AuthContext';
+import { useSync } from '../context/SyncContext';
+import {
+  cacheAccounts,
+  cacheCategories,
+  cacheTransactions,
+  getCachedAccounts,
+  getCachedCategories,
+  getCachedTransactions,
+  queueOfflineTransactionCreate,
+  queueOfflineTransactionUpdate,
+} from '../offline/offlineStore';
 
 export function TransactionsPage() {
   const [transactions, setTransactions] = useState([]);
@@ -39,6 +51,8 @@ export function TransactionsPage() {
   const [editingTx, setEditingTx] = useState(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const { showToast } = useToast();
+  const { user } = useAuth();
+  const { refreshPendingCount } = useSync();
 
   const loadMetadata = useCallback(async () => {
     const [accRes, catRes] = await Promise.allSettled([
@@ -47,11 +61,18 @@ export function TransactionsPage() {
     ]);
     if (accRes.status === 'fulfilled') {
       setAccounts(accRes.value.data.data.accounts);
+      if (user?.id) await cacheAccounts(user.id, accRes.value.data.data.accounts);
+    } else if (user?.id) {
+      const cached = await getCachedAccounts(user.id);
+      setAccounts(cached.accounts);
     }
     if (catRes.status === 'fulfilled') {
       setCategories(catRes.value.data.data.categories);
+      if (user?.id) await cacheCategories(user.id, catRes.value.data.data.categories);
+    } else if (user?.id) {
+      setCategories(await getCachedCategories(user.id));
     }
-  }, []);
+  }, [user?.id]);
 
   const loadTransactions = useCallback(async () => {
     setLoading(true);
@@ -72,12 +93,25 @@ export function TransactionsPage() {
       const res = await api.get(`/transactions?${params.toString()}`);
       setTransactions(res.data.data.transactions);
       setSummary(res.data.data.summary);
+      if (user?.id && !search && !typeFilter && !accountFilter && !categoryFilter && !paymentFilter && !startDate && !endDate) {
+        await cacheTransactions(user.id, res.data.data.transactions);
+      }
     } catch (err) {
-      setError(extractApiError(err, 'Failed to load transactions'));
+      if (user?.id) {
+        const cached = await getCachedTransactions(user.id);
+        setTransactions(cached);
+        const incomePaise = cached.filter((t) => t.type === 'income').reduce((s, t) => s + t.amountPaise, 0);
+        const expensePaise = cached.filter((t) => t.type === 'expense').reduce((s, t) => s + t.amountPaise, 0);
+        const transferPaise = cached.filter((t) => t.type === 'transfer').reduce((s, t) => s + t.amountPaise, 0);
+        setSummary({ incomePaise, expensePaise, transferPaise, count: cached.length });
+      }
+      if (navigator.onLine) {
+        setError(extractApiError(err, 'Failed to load transactions'));
+      }
     } finally {
       setLoading(false);
     }
-  }, [search, typeFilter, accountFilter, categoryFilter, paymentFilter, startDate, endDate, sortBy, sortOrder]);
+  }, [search, typeFilter, accountFilter, categoryFilter, paymentFilter, startDate, endDate, sortBy, sortOrder, user?.id]);
 
   useEffect(() => {
     loadMetadata();
@@ -88,6 +122,19 @@ export function TransactionsPage() {
   }, [loadTransactions]);
 
   const handleSave = async (payload) => {
+    if (!navigator.onLine && user?.id) {
+      if (editingTx) {
+        await queueOfflineTransactionUpdate(user.id, editingTx, payload);
+        showToast('Offline edit queued for sync', 'info');
+      } else {
+        await queueOfflineTransactionCreate(user.id, payload);
+        showToast('Offline transaction saved to queue', 'info');
+      }
+      await refreshPendingCount();
+      await Promise.all([loadTransactions(), loadMetadata()]);
+      return;
+    }
+
     if (editingTx) {
       await api.put(`/transactions/${editingTx._id}`, payload);
       showToast('Transaction updated', 'success');

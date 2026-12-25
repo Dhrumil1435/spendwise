@@ -28,10 +28,22 @@ import { api, extractApiError } from '../services/api';
 import { formatCurrency, paiseToRupees } from '../utils/currency';
 import { TransactionModal } from '../components/transactions/TransactionModal';
 import { AccountModal } from '../components/accounts/AccountModal';
+import { useAuth } from '../context/AuthContext';
+import { useSync } from '../context/SyncContext';
+import {
+  cacheAccounts,
+  cacheCategories,
+  cacheTransactions,
+  computeOfflineDashboard,
+  getCachedCategories,
+  queueOfflineTransactionCreate,
+} from '../offline/offlineStore';
 
 const CHART_COLORS = ['#059669', '#4F46E5', '#F97316', '#0EA5E9', '#EC4899', '#8B5CF6', '#EAB308', '#14B8A6'];
 
 export function DashboardPage() {
+  const { user } = useAuth();
+  const { refreshPendingCount } = useSync();
   const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
   const [data, setData] = useState(null);
   const [categories, setCategories] = useState([]);
@@ -50,20 +62,44 @@ export function DashboardPage() {
         api.get(`/analytics/dashboard?month=${month}`),
         api.get('/categories'),
       ]);
-      setData(dashRes.data.data);
+      const dashData = dashRes.data.data;
+      setData(dashData);
       setCategories(catRes.data.data.categories || []);
+      if (user?.id) {
+        await Promise.all([
+          cacheAccounts(user.id, dashData.accounts || []),
+          cacheTransactions(user.id, dashData.recentTransactions || []),
+          cacheCategories(user.id, catRes.data.data.categories || []),
+        ]);
+      }
     } catch (err) {
-      setError(extractApiError(err, 'Failed to load dashboard'));
+      if (user?.id) {
+        const [offlineDash, cachedCats] = await Promise.all([
+          computeOfflineDashboard(user.id, month),
+          getCachedCategories(user.id),
+        ]);
+        setData(offlineDash);
+        setCategories(cachedCats);
+      }
+      if (navigator.onLine) {
+        setError(extractApiError(err, 'Failed to load dashboard'));
+      }
     } finally {
       setLoading(false);
     }
-  }, [month]);
+  }, [month, user?.id]);
 
   useEffect(() => {
     loadDashboard();
   }, [loadDashboard]);
 
   const handleSaveTransaction = async (payload) => {
+    if (!navigator.onLine && user?.id) {
+      await queueOfflineTransactionCreate(user.id, payload);
+      await refreshPendingCount();
+      await loadDashboard();
+      return;
+    }
     await api.post('/transactions', {
       ...payload,
       idempotencyKey: `dash_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,

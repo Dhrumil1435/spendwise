@@ -2,6 +2,13 @@
 
 All notable milestone changes to **SpendWise** are documented here.
 
+## [0.8.0] - 2026-12-25 — Milestone 8: Offline Functionality & PWA
+- Configured installable PWA manifest and Workbox Service Worker caching via `vite-plugin-pwa`.
+- Built Dexie.js IndexedDB store (`accounts`, `categories`, `transactions`, `budgets`, `syncQueue`, `syncMeta`) strictly scoped by `userId`.
+- Added offline transaction creation/editing, offline category creation, optimistic cached balance updates, and offline cached dashboard calculation.
+- Added `SyncProvider` and live header Sync Status pill (`Synced`, `Pending`, `Offline`, `Sync failed`) with automatic online reconnection replay and manual Sync Now trigger.
+- Added unit tests using `fake-indexeddb` verifying offline queueing, balance updates, and user isolation.
+
 ## [0.7.0] - 2026-12-25 — Milestone 7: Responsive UI & Themes
 - Added `ToastProvider` and accessible `ConfirmDialog` for non-blocking feedback and safe destructive confirmations.
 - Enhanced `AppLayout` with a slide-over mobile navigation drawer (exposing Settings, Notifications, and Sign out on mobile), unread notification badge counter, and profile-synced theme toggle.

@@ -2,10 +2,21 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Plus, Edit3, Archive, ArchiveRestore, Trash2, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { api, extractApiError } from '../services/api';
 import { formatCurrency, paiseToRupees, rupeesToPaise } from '../utils/currency';
+import { useAuth } from '../context/AuthContext';
+import { useSync } from '../context/SyncContext';
+import {
+  cacheBudgetSummary,
+  cacheCategories,
+  getCachedBudgetSummary,
+  getCachedCategories,
+  queueOfflineCategoryCreate,
+} from '../offline/offlineStore';
 
 const COLOR_OPTIONS = ['#F97316', '#0EA5E9', '#EC4899', '#6366F1', '#8B5CF6', '#EF4444', '#14B8A6', '#059669', '#64748B'];
 
 export function BudgetsCategoriesPage() {
+  const { user } = useAuth();
+  const { refreshPendingCount } = useSync();
   const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
   const [budgetSummary, setBudgetSummary] = useState(null);
   const [budgetHistory, setBudgetHistory] = useState([]);
@@ -44,10 +55,26 @@ export function BudgetsCategoriesPage() {
       setCategoryCaps(capsMap);
       setBudgetHistory(hRes.data.data.history || []);
       setCategories(cRes.data.data.categories || []);
+      if (user?.id) {
+        await Promise.all([
+          cacheBudgetSummary(user.id, month, sum),
+          cacheCategories(user.id, cRes.data.data.categories || []),
+        ]);
+      }
     } catch (err) {
-      setBudgetErr(extractApiError(err, 'Failed to load budget data'));
+      if (user?.id) {
+        const [cachedBudget, cachedCats] = await Promise.all([
+          getCachedBudgetSummary(user.id, month),
+          getCachedCategories(user.id),
+        ]);
+        if (cachedBudget) setBudgetSummary(cachedBudget);
+        if (cachedCats.length) setCategories(cachedCats);
+      }
+      if (navigator.onLine) {
+        setBudgetErr(extractApiError(err, 'Failed to load budget data'));
+      }
     }
-  }, [month, includeArchived]);
+  }, [month, includeArchived, user?.id]);
 
   useEffect(() => {
     loadAll();
@@ -98,6 +125,18 @@ export function BudgetsCategoriesPage() {
       .map((s) => s.trim())
       .filter(Boolean);
     try {
+      if (!navigator.onLine && !editingCat && user?.id) {
+        await queueOfflineCategoryCreate(user.id, {
+          name: catName.trim(),
+          type: catType,
+          color: catColor,
+          subcategories,
+        });
+        await refreshPendingCount();
+        resetCatForm();
+        await loadAll();
+        return;
+      }
       if (editingCat) {
         await api.put(`/categories/${editingCat._id}`, {
           name: catName.trim(),

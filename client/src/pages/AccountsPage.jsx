@@ -12,11 +12,14 @@ import {
 } from 'lucide-react';
 import { api, extractApiError } from '../services/api';
 import { formatCurrency } from '../utils/currency';
+import { useAuth } from '../context/AuthContext';
+import { cacheAccounts, getCachedAccounts } from '../offline/offlineStore';
 import { AccountModal } from '../components/accounts/AccountModal';
 import { TransferModal } from '../components/accounts/TransferModal';
 import { AccountHistoryDrawer } from '../components/accounts/AccountHistoryDrawer';
 
 export function AccountsPage() {
+  const { user } = useAuth();
   const [accounts, setAccounts] = useState([]);
   const [summary, setSummary] = useState({
     spendingBalancePaise: 0,
@@ -41,12 +44,22 @@ export function AccountsPage() {
       const res = await api.get(`/accounts?includeArchived=${includeArchived}`);
       setAccounts(res.data.data.accounts);
       setSummary(res.data.data.summary);
+      if (user?.id) {
+        await cacheAccounts(user.id, res.data.data.accounts);
+      }
     } catch (err) {
-      setError(extractApiError(err, 'Failed to load accounts'));
+      if (user?.id) {
+        const cached = await getCachedAccounts(user.id);
+        setAccounts(includeArchived ? cached.accounts : cached.accounts.filter((a) => !a.isArchived));
+        setSummary(cached.summary);
+      }
+      if (navigator.onLine) {
+        setError(extractApiError(err, 'Failed to load accounts'));
+      }
     } finally {
       setLoading(false);
     }
-  }, [includeArchived]);
+  }, [includeArchived, user?.id]);
 
   useEffect(() => {
     loadAccounts();
