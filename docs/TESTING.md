@@ -3,14 +3,23 @@
 ## Automated Test Commands
 
 ```bash
-# Run all server and client tests
+# Run all tests (finance-core + server + client + mobile)
 npm test
 
-# Backend integration & security tests (Vitest + Supertest + Local MongoDB)
+# Shared financial core tests
+npm run test:core
+
+# Backend integration, security & cross-platform sync tests (Vitest + Supertest + Local MongoDB)
 npm run test:server
 
 # Frontend component, theme, export & offline IndexedDB tests (Vitest + RTL + fake-indexeddb)
 npm run test:client
+
+# Mobile SQLite offline & logic tests (Vitest)
+npm run test:mobile
+
+# Mobile TypeScript check
+npm --prefix mobile run typecheck
 ```
 
 > **Note**: Server integration tests connect to isolated per-process test databases on local MongoDB (`mongodb://127.0.0.1:27017/spendwise_test_<suite>_<pid>`) and drop them in `afterAll`.

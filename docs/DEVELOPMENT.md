@@ -4,30 +4,15 @@
 
 ```text
 spendwise/
-├── client/
-│   ├── public/          # Favicon, SVG logos, PWA icons
-│   ├── src/
-│   │   ├── assets/      # Brand SVG assets
-│   │   ├── components/  # Reusable UI components
-│   │   ├── context/     # Auth, Theme, Sync contexts
-│   │   ├── hooks/       # Custom React hooks
-│   │   ├── offline/     # Dexie IndexedDB & sync queue
-│   │   ├── pages/       # Route pages
-│   │   ├── services/    # API client services
-│   │   ├── styles/      # Design system tokens
-│   │   └── utils/       # Integer currency & formatting helpers
-│   └── tests/           # Vitest + RTL tests
-├── server/
-│   ├── src/
-│   │   ├── config/      # Env & MongoDB connection
-│   │   ├── controllers/ # Route handlers
-│   │   ├── middleware/  # Auth, validation, security, errors
-│   │   ├── models/      # Mongoose schemas
-│   │   ├── routes/      # Express routers
-│   │   ├── services/    # Domain & atomic financial services
-│   │   └── utils/       # Helpers & transaction wrapper
-│   └── tests/           # Vitest + Supertest integration tests
-└── docs/                # Architecture, schema, API, sync & testing docs
+├── client/                 # Existing React + Vite PWA website
+├── mobile/                 # Native React Native (Expo + TypeScript + Expo Router) app
+│   ├── app/                # Expo Router routes ((auth), (tabs), accounts, modals)
+│   ├── src/                # Components, config, context, SQLite database, hooks, offline, services, theme
+│   └── tests/              # Mobile offline SQLite & logic tests
+├── packages/
+│   └── finance-core/       # Shared integer-paise, accounting, report & brand tokens
+├── server/                 # Shared Express + Mongoose REST API backend
+└── docs/                   # Architecture, schema, API, mobile, sync & testing docs
 ```
 
 ## Persistent Milestone Checklist
@@ -42,3 +27,7 @@ spendwise/
 - [x] **Milestone 8**: Offline PWA, IndexedDB (Dexie.js), sync queue & idempotency
 - [x] **Milestone 9**: Cloud synchronization, conflict resolution & multi-device recovery
 - [x] **Milestone 10**: Full testing suite, security audit & final documentation
+- [x] **Mobile Upgrade 1**: Shared `@spendwise/finance-core` + non-breaking sync delete/`clientId` resolution
+- [x] **Mobile Upgrade 2**: Expo React Native TypeScript mobile app (`mobile/`) with SecureStore auth & Expo Router tabs
+- [x] **Mobile Upgrade 3**: Mobile dashboard, accounts, transactions, budgets, categories & SVG analytics
+- [x] **Mobile Upgrade 4**: SQLite offline storage, sync queue, NetInfo auto-sync, cross-platform tests & docs

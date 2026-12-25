@@ -2,6 +2,15 @@
 
 All notable milestone changes to **SpendWise** are documented here.
 
+## [1.1.0] - 2026-12-25 — Native Mobile Upgrade (React Native + Expo + Shared Backend)
+- Extracted shared `@spendwise/finance-core` package (`packages/finance-core/`) for integer-paise arithmetic, balance deltas, monthly/yearly reports, budget metrics, and brand design tokens shared across web and mobile.
+- Extended `/api/sync/push` in `server/src/controllers/syncController.js` (non-breaking) to support offline `delete` mutations and in-batch `clientId` -> MongoDB `_id` reference resolution.
+- Added native React Native + Expo SDK 52 TypeScript mobile application (`mobile/`) with Expo Router bottom tabs (`Home`, `Transactions`, `Budget`, `Analytics`, `Profile`), accounts & account history stack screens, and modal transaction form.
+- Implemented mobile offline storage via `expo-sqlite` (`mobile/src/database/sqlite.ts` & `mobile/src/offline/offlineStore.ts`), secure JWT storage via `expo-secure-store`, TanStack Query state caching, and automatic NetInfo sync.
+- Added mobile SQLite offline tests (`mobile/tests/mobileOffline.test.ts`), shared core tests (`packages/finance-core/tests/financeCore.test.js`), and cross-platform Web <-> Mobile E2E tests (`server/tests/crossPlatformSync.test.js`).
+- Verified Android Metro + Hermes bundle export (`expo export --platform android`) cleanly.
+- Added [MOBILE_DEVELOPMENT.md](docs/MOBILE_DEVELOPMENT.md) and updated README, architecture, offline sync, and testing documentation.
+
 ## [1.0.0] - 2026-12-25 — Milestone 10: Final Testing, Security & Documentation
 - Added comprehensive security tests (`server/tests/security.test.js`) covering NoSQL operator sanitization, unauthenticated route protection, malformed ObjectId handling, and strict cross-user isolation.
 - Added client persistence and export tests (`client/tests/exportAndPersistence.test.js`) verifying IndexedDB close/reopen durability and CSV export generation.

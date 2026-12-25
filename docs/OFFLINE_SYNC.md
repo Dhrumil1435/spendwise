@@ -3,9 +3,9 @@
 ## Overview
 
 SpendWise uses an **offline-first architecture** combining:
-1. **PWA App Shell (`vite-plugin-pwa` + Workbox)**: Precaches HTML, CSS, JS, and brand SVG assets (`dist/sw.js`) so the app opens and renders even with zero network connectivity.
-2. **IndexedDB (`Dexie.js`)**: Stores user-scoped `accounts`, `categories`, `transactions`, `budgets`, `syncQueue`, and `syncMeta` (`deviceId`).
-3. **MongoDB Cloud Sync (`/api/sync/push`, `/api/sync/pull`)**: Replays queued mutations and restores user state across devices.
+1. **Web PWA (`client/`)**: Uses `vite-plugin-pwa` + Workbox (`dist/sw.js`) and **IndexedDB (`Dexie.js`)**.
+2. **Native Mobile (`mobile/`)**: Uses **SQLite (`expo-sqlite`)** (`accounts`, `categories`, `transactions`, `budgets`, `notifications`, `sync_queue`, `sync_meta`), **Expo SecureStore** for JWT credentials, and **NetInfo** for connection monitoring.
+3. **MongoDB Cloud Sync (`/api/sync/push`, `/api/sync/pull`)**: Replays queued mutations (including `create`, `update`, `delete`, and in-batch `clientId` resolution) and restores user state across web and mobile devices.
 
 ---
 
