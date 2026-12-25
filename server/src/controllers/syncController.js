@@ -7,7 +7,11 @@ import { SyncDevice } from '../models/SyncDevice.js';
 import { Transaction } from '../models/Transaction.js';
 import { evaluateBudgetAlerts } from '../services/budgetService.js';
 import { ensureDefaultCategoriesForUser } from '../services/categorySeedService.js';
-import { createLedgerTransaction, updateLedgerTransaction } from '../services/ledgerService.js';
+import {
+  createLedgerTransaction,
+  deleteLedgerTransaction,
+  updateLedgerTransaction,
+} from '../services/ledgerService.js';
 
 const pushSyncSchema = z.object({
   deviceId: z.string().trim().min(1).max(120),
@@ -18,13 +22,13 @@ const pushSyncSchema = z.object({
       z.object({
         queueId: z.union([z.number(), z.string()]).optional(),
         entityType: z.enum(['transaction', 'category', 'account']),
-        action: z.enum(['create', 'update']),
+        action: z.enum(['create', 'update', 'delete']),
         entityId: z.string().optional(),
         clientId: z.string().optional(),
         idempotencyKey: z.string().optional(),
         baseVersion: z.number().int().min(0).optional().default(0),
         forceOverwrite: z.boolean().optional().default(false),
-        payload: z.record(z.any()),
+        payload: z.record(z.any()).optional().default({}),
       })
     )
     .max(200),
@@ -51,6 +55,25 @@ export async function pushSyncMutations(req, res, next) {
     const device = await upsertDevice(userId, parsed.deviceId, parsed.deviceName, parsed.platform);
 
     const results = [];
+    const clientToServerIdMap = new Map();
+
+    const resolveAccountRef = async (ref) => {
+      if (!ref) return null;
+      const str = String(ref);
+      if (clientToServerIdMap.has(str)) return clientToServerIdMap.get(str);
+      if (/^[a-fA-F0-9]{24}$/.test(str)) return str;
+      const found = await Account.findOne({ userId, clientId: str });
+      return found ? found._id.toString() : str;
+    };
+
+    const resolveCategoryRef = async (ref) => {
+      if (!ref) return null;
+      const str = String(ref);
+      if (clientToServerIdMap.has(str)) return clientToServerIdMap.get(str);
+      if (/^[a-fA-F0-9]{24}$/.test(str)) return str;
+      const found = await Category.findOne({ userId, clientId: str });
+      return found ? found._id.toString() : null;
+    };
 
     for (const mut of parsed.mutations) {
       try {
@@ -59,12 +82,14 @@ export async function pushSyncMutations(req, res, next) {
           if (clientId) {
             const dup = await Category.findOne({ userId, clientId });
             if (dup) {
+              clientToServerIdMap.set(clientId, dup._id.toString());
               results.push({ queueId: mut.queueId, status: 'deduplicated', serverId: dup._id.toString() });
               continue;
             }
           }
           const byName = await Category.findOne({ userId, name: mut.payload.name });
           if (byName) {
+            if (clientId) clientToServerIdMap.set(clientId, byName._id.toString());
             results.push({ queueId: mut.queueId, status: 'deduplicated', serverId: byName._id.toString() });
             continue;
           }
@@ -77,6 +102,7 @@ export async function pushSyncMutations(req, res, next) {
             subcategories: mut.payload.subcategories || [],
             clientId,
           });
+          if (clientId) clientToServerIdMap.set(clientId, createdCat._id.toString());
           results.push({ queueId: mut.queueId, status: 'applied', serverId: createdCat._id.toString() });
           continue;
         }
@@ -86,6 +112,7 @@ export async function pushSyncMutations(req, res, next) {
           if (clientId) {
             const dup = await Account.findOne({ userId, clientId });
             if (dup) {
+              clientToServerIdMap.set(clientId, dup._id.toString());
               results.push({ queueId: mut.queueId, status: 'deduplicated', serverId: dup._id.toString() });
               continue;
             }
@@ -97,22 +124,34 @@ export async function pushSyncMutations(req, res, next) {
             isInvestmentAccount: mut.payload.type === 'investment' || Boolean(mut.payload.isInvestmentAccount),
             openingBalancePaise: mut.payload.openingBalancePaise || 0,
             currentBalancePaise: mut.payload.openingBalancePaise || 0,
+            currency: mut.payload.currency || 'INR',
+            description: mut.payload.description || '',
             color: mut.payload.color || '#059669',
             clientId,
           });
+          if (clientId) clientToServerIdMap.set(clientId, acc._id.toString());
           results.push({ queueId: mut.queueId, status: 'applied', serverId: acc._id.toString() });
           continue;
         }
 
         if (mut.entityType === 'transaction' && mut.action === 'create') {
+          const resolvedAccountId = await resolveAccountRef(mut.payload.accountId);
+          const resolvedDestId = await resolveAccountRef(mut.payload.destinationAccountId);
+          const resolvedCategoryId = await resolveCategoryRef(mut.payload.categoryId);
+
           const { transaction, deduplicated } = await createLedgerTransaction(userId, {
             ...mut.payload,
+            accountId: resolvedAccountId,
+            destinationAccountId: resolvedDestId,
+            categoryId: resolvedCategoryId,
             clientId: mut.clientId || mut.payload.clientId,
             idempotencyKey: mut.idempotencyKey || mut.payload.idempotencyKey,
           });
           if (!deduplicated && transaction.type === 'expense') {
             await evaluateBudgetAlerts(userId, transaction.date);
           }
+          const txClientId = mut.clientId || mut.payload.clientId;
+          if (txClientId) clientToServerIdMap.set(txClientId, transaction._id.toString());
           results.push({
             queueId: mut.queueId,
             status: deduplicated ? 'deduplicated' : 'applied',
@@ -121,17 +160,38 @@ export async function pushSyncMutations(req, res, next) {
           continue;
         }
 
-        if (mut.entityType === 'transaction' && mut.action === 'update') {
+        if (mut.entityType === 'transaction' && (mut.action === 'update' || mut.action === 'delete')) {
           let existing = null;
-          if (mut.entityId && mut.entityId.length === 24) {
+          if (mut.entityId && /^[a-fA-F0-9]{24}$/.test(mut.entityId)) {
             existing = await Transaction.findOne({ _id: mut.entityId, userId, isDeleted: false });
           }
           if (!existing && mut.clientId) {
             existing = await Transaction.findOne({ userId, clientId: mut.clientId, isDeleted: false });
           }
+          if (!existing && mut.entityId && clientToServerIdMap.has(mut.entityId)) {
+            existing = await Transaction.findOne({
+              _id: clientToServerIdMap.get(mut.entityId),
+              userId,
+              isDeleted: false,
+            });
+          }
 
           if (!existing) {
-            results.push({ queueId: mut.queueId, status: 'failed', message: 'Transaction not found on server' });
+            if (mut.action === 'delete') {
+              results.push({ queueId: mut.queueId, status: 'deduplicated', serverId: mut.entityId || mut.clientId });
+            } else {
+              results.push({ queueId: mut.queueId, status: 'failed', message: 'Transaction not found on server' });
+            }
+            continue;
+          }
+
+          if (mut.action === 'delete') {
+            const deleted = await deleteLedgerTransaction(userId, existing._id);
+            results.push({
+              queueId: mut.queueId,
+              status: 'applied',
+              serverId: deleted._id.toString(),
+            });
             continue;
           }
 
@@ -149,7 +209,11 @@ export async function pushSyncMutations(req, res, next) {
             continue;
           }
 
-          const updated = await updateLedgerTransaction(userId, existing._id, mut.payload);
+          const updates = { ...mut.payload };
+          if (updates.accountId) updates.accountId = await resolveAccountRef(updates.accountId);
+          if (updates.destinationAccountId) updates.destinationAccountId = await resolveAccountRef(updates.destinationAccountId);
+
+          const updated = await updateLedgerTransaction(userId, existing._id, updates);
           if (updated.type === 'expense') {
             await evaluateBudgetAlerts(userId, updated.date);
           }

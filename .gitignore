@@ -2,6 +2,8 @@
 node_modules/
 client/node_modules/
 server/node_modules/
+mobile/node_modules/
+packages/*/node_modules/
 
 # Environment variables (NEVER commit secrets)
 .env
@@ -11,6 +13,7 @@ server/node_modules/
 .env.production.local
 server/.env
 client/.env
+mobile/.env
 *.env
 !.env.example
 
@@ -20,6 +23,11 @@ build/
 client/dist/
 client/dev-dist/
 server/dist/
+mobile/.expo/
+mobile/dist/
+mobile/web-build/
+mobile/android/
+mobile/ios/
 coverage/
 
 # Logs

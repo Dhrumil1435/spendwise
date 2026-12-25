@@ -4,13 +4,16 @@
   "private": true,
   "description": "SpendWise — Track Smart. Spend Wise. Complete Personal Finance Management Application.",
   "scripts": {
-    "install:all": "npm install && cd server && npm install && cd ../client && npm install",
+    "install:all": "npm install && cd server && npm install && cd ../client && npm install && cd ../mobile && npm install",
     "dev:server": "npm --prefix server run dev",
     "dev:client": "npm --prefix client run dev",
+    "dev:mobile": "npm --prefix mobile start",
     "build:client": "npm --prefix client run build",
     "test:server": "npm --prefix server test",
     "test:client": "npm --prefix client test",
-    "test": "npm --prefix server test && npm --prefix client test"
+    "test:mobile": "npm --prefix mobile test",
+    "test:core": "node ./server/node_modules/vitest/vitest.mjs run --root packages/finance-core",
+    "test": "npm run test:core && npm --prefix server test && npm --prefix client test && npm --prefix mobile test"
   },
   "keywords": [
     "personal-finance",
