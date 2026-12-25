@@ -209,38 +209,53 @@ export function DashboardPage() {
 
       {/* 4 Primary Summary Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="sw-card">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Total Account Balance</p>
-          <p className="mt-2 text-2xl font-extrabold tabular-money">
+        <div className="sw-hero-card p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-100/85">Total Account Balance</p>
+            <div className="h-8 w-8 rounded-xl bg-white/15 flex items-center justify-center">
+              <Wallet className="h-4 w-4 text-white" />
+            </div>
+          </div>
+          <p className="mt-2 text-2xl font-extrabold tabular-money text-white">
             {formatCurrency(summary.totalAccountBalancePaise || 0)}
           </p>
-          <p className="mt-1 text-xs text-ink-muted">
+          <p className="mt-1 text-xs text-emerald-100/85">
             + {formatCurrency(summary.investmentBalancePaise || 0)} Investments
           </p>
         </div>
 
-        <div className="sw-card">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Monthly Income</p>
+        <div className="sw-card-hover flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">Monthly Income</p>
+            <div className="h-8 w-8 rounded-xl bg-emerald-500/15 flex items-center justify-center">
+              <ArrowDownLeft className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            </div>
+          </div>
           <p className="mt-2 text-2xl font-extrabold tabular-money text-emerald-600 dark:text-emerald-400">
             {formatCurrency(summary.monthlyIncomePaise || 0)}
           </p>
           <p className="mt-1 text-xs text-ink-muted">Excludes account transfers</p>
         </div>
 
-        <div className="sw-card">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Monthly Expenses</p>
+        <div className="sw-card-hover flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">Monthly Expenses</p>
+            <div className="h-8 w-8 rounded-xl bg-rose-500/15 flex items-center justify-center">
+              <ArrowUpRight className="h-4 w-4 text-rose-600 dark:text-rose-400" />
+            </div>
+          </div>
           <p className="mt-2 text-2xl font-extrabold tabular-money text-rose-600 dark:text-rose-400">
             {formatCurrency(summary.monthlyExpensesPaise || 0)}
           </p>
           <p className="mt-1 text-xs text-ink-muted">
-            Savings: <span className="tabular-money font-semibold">{formatCurrency(summary.monthlySavingsPaise || 0)}</span>
+            Savings: <span className="tabular-money font-semibold text-ink-primary">{formatCurrency(summary.monthlySavingsPaise || 0)}</span>
           </p>
         </div>
 
-        <div className="sw-card space-y-2">
+        <div className="sw-card-hover flex flex-col justify-between space-y-2">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Remaining Budget</p>
-            <span className="text-xs font-bold text-ink-muted">{util}%</span>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">Remaining Budget</p>
+            <span className="rounded-full bg-surface-elevated px-2 py-0.5 text-[11px] font-bold text-ink-primary">{util}%</span>
           </div>
           <p
             className={`text-2xl font-extrabold tabular-money ${
@@ -250,7 +265,7 @@ export function DashboardPage() {
             {formatCurrency(summary.remainingBudgetPaise || 0)}
           </p>
           <div className="h-2 w-full rounded-full bg-surface-elevated overflow-hidden">
-            <div className={`h-full rounded-full ${barColor}`} style={{ width: `${Math.min(100, util)}%` }} />
+            <div className={`h-full rounded-full transition-all duration-300 ${barColor}`} style={{ width: `${Math.min(100, util)}%` }} />
           </div>
         </div>
       </div>

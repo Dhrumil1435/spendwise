@@ -175,7 +175,7 @@ export function AppLayout() {
 
       {/* Main Content */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0 pb-20 lg:pb-0">
-        <header className="sticky top-0 z-30 h-16 border-b border-surface-border bg-surface-card/90 backdrop-blur-md px-4 lg:px-8 flex items-center justify-between">
+        <header className="sticky top-0 z-30 h-16 border-b border-surface-border bg-surface-card/85 backdrop-blur-md px-4 lg:px-8 flex items-center justify-between">
           <div className="flex items-center gap-2 lg:hidden">
             <button
               type="button"
@@ -187,8 +187,11 @@ export function AppLayout() {
             </button>
             <BrandLogo size="sm" showTagline={false} />
           </div>
-          <div className="hidden lg:block">
-            <p className="text-xs font-medium text-ink-muted">Personal Finance Workspace</p>
+          <div className="hidden lg:flex items-center gap-2.5">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            <p className="text-xs font-semibold text-ink-muted">
+              Welcome back, <span className="text-ink-primary">{user?.name?.split(' ')[0] || 'there'}</span>
+            </p>
           </div>
           <div className="flex items-center gap-2">
             <button

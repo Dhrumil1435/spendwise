@@ -65,7 +65,7 @@ export default function RegisterScreen() {
               <TextInput
                 value={name}
                 onChangeText={setName}
-                placeholder="Aarav Sharma"
+                placeholder="Dhrumil Rana"
                 placeholderTextColor={palette.textMuted}
                 style={[styles.input, { color: palette.text, borderColor: palette.border, backgroundColor: palette.bg }]}
               />

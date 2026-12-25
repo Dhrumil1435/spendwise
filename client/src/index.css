@@ -25,27 +25,44 @@
 
 @layer components {
   .sw-card {
-    @apply rounded-2xl border border-surface-border bg-surface-card p-5 shadow-card transition-colors;
+    @apply rounded-2xl border border-surface-border bg-surface-card p-5 shadow-card transition-all duration-200;
+  }
+
+  .sw-card-hover {
+    @apply sw-card hover:shadow-elevated hover:border-emerald-500/30;
+  }
+
+  .sw-hero-card {
+    background: linear-gradient(135deg, #064e3b 0%, #059669 48%, #312e81 100%);
+    @apply rounded-2xl p-6 text-white shadow-elevated relative overflow-hidden;
+  }
+
+  .sw-auth-bg {
+    background-color: var(--sw-bg);
+    background-image:
+      radial-gradient(circle at 12% 18%, rgba(5, 150, 105, 0.14), transparent 36%),
+      radial-gradient(circle at 88% 82%, rgba(79, 70, 229, 0.14), transparent 38%);
   }
 
   .sw-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-primary-hover focus:outline-none focus:ring-2 focus:ring-emerald-500/40 disabled:cursor-not-allowed disabled:opacity-50;
+    background: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 transition-all duration-150 hover:brightness-110 hover:shadow-md hover:shadow-emerald-600/25 active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-emerald-500/40 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .sw-btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-surface-border bg-surface-card px-4 py-2.5 text-sm font-semibold text-ink-primary transition hover:bg-surface-elevated focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-surface-border bg-surface-card px-4 py-2.5 text-sm font-semibold text-ink-primary transition-all duration-150 hover:bg-surface-elevated hover:border-slate-300 dark:hover:border-slate-700 active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .sw-btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ink-muted transition hover:bg-surface-elevated hover:text-ink-primary;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-elevated hover:text-ink-primary;
   }
 
   .sw-input {
-    @apply w-full rounded-xl border border-surface-border bg-surface-card px-3.5 py-2.5 text-sm text-ink-primary placeholder:text-ink-muted focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-emerald-500/25;
+    @apply w-full rounded-xl border border-surface-border bg-surface-card px-3.5 py-2.5 text-sm text-ink-primary placeholder:text-ink-muted transition-colors focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-emerald-500/25;
   }
 
   .sw-label {
-    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-muted;
+    @apply mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-ink-muted;
   }
 
   .tabular-money {

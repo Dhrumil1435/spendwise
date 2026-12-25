@@ -30,4 +30,21 @@ describe('SpendWise Auth Pages', () => {
     expect(screen.getByRole('button', { name: /Sign In/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Create an account/i })).toBeInTheDocument();
   });
+
+  it('renders register form with Dhrumil Rana name placeholder', () => {
+    render(
+      <ThemeProvider>
+        <AuthProvider>
+          <MemoryRouter initialEntries={['/register']}>
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+            </Routes>
+          </MemoryRouter>
+        </AuthProvider>
+      </ThemeProvider>
+    );
+    expect(screen.getByPlaceholderText('Dhrumil Rana')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Create Account/i })).toBeInTheDocument();
+  });
 });

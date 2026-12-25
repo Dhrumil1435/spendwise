@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Mail } from 'lucide-react';
-import { BrandLogo } from '../components/common/BrandLogo';
+import { AuthShell } from '../components/auth/AuthShell';
 import { api, extractApiError } from '../services/api';
 
 export function ForgotPasswordPage() {
@@ -26,58 +26,53 @@ export function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-surface-bg flex items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-6">
-        <div className="flex justify-center">
-          <BrandLogo size="lg" />
+    <AuthShell>
+      <div className="sw-card shadow-elevated space-y-5 p-6 sm:p-7">
+        <div>
+          <h1 className="text-xl font-extrabold">Reset your password</h1>
+          <p className="text-sm text-ink-muted mt-1">
+            Enter your registered email to receive password reset instructions.
+          </p>
         </div>
-        <div className="sw-card space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <h1 className="text-xl font-bold">Reset your password</h1>
-            <p className="text-sm text-ink-muted mt-1">
-              Enter your registered email to receive password reset instructions.
-            </p>
+            <label htmlFor="forgot-email" className="sw-label">
+              Email Address
+            </label>
+            <input
+              id="forgot-email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="sw-input"
+              required
+            />
           </div>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label htmlFor="forgot-email" className="sw-label">
-                Email Address
-              </label>
-              <input
-                id="forgot-email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="sw-input"
-                required
-              />
+          {message && (
+            <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/20 px-3.5 py-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+              {message}
             </div>
-            {message && (
-              <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/20 px-3.5 py-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
-                {message}
-              </div>
-            )}
-            {error && (
-              <div className="rounded-xl bg-rose-500/10 border border-rose-500/20 px-3.5 py-2.5 text-xs font-medium text-rose-600">
-                {error}
-              </div>
-            )}
-            <button type="submit" disabled={submitting} className="sw-btn-primary w-full">
-              <Mail className="h-4 w-4" />
-              {submitting ? 'Sending...' : 'Send Reset Instructions'}
-            </button>
-          </form>
-          <div className="flex justify-between text-xs text-ink-muted">
-            <Link to="/login" className="hover:text-brand-primary">
-              Back to Sign In
-            </Link>
-            <Link to="/reset-password" className="hover:text-brand-primary">
-              Already have a reset token?
-            </Link>
-          </div>
+          )}
+          {error && (
+            <div className="rounded-xl bg-rose-500/10 border border-rose-500/20 px-3.5 py-2.5 text-xs font-medium text-rose-600">
+              {error}
+            </div>
+          )}
+          <button type="submit" disabled={submitting} className="sw-btn-primary w-full py-3">
+            <Mail className="h-4 w-4" />
+            {submitting ? 'Sending...' : 'Send Reset Instructions'}
+          </button>
+        </form>
+        <div className="flex justify-between text-xs text-ink-muted pt-1 border-t border-surface-border">
+          <Link to="/login" className="hover:text-brand-primary font-medium">
+            Back to Sign In
+          </Link>
+          <Link to="/reset-password" className="hover:text-brand-primary font-medium">
+            Already have a reset token?
+          </Link>
         </div>
       </div>
-    </div>
+    </AuthShell>
   );
 }
