@@ -2,6 +2,12 @@
 
 All notable milestone changes to **SpendWise** are documented here.
 
+## [0.6.0] - 2026-12-25 — Milestone 6: Dashboard & Financial Analytics
+- Implemented `/api/analytics` (`dashboard`, `monthly`, `yearly`) aggregating actual database records while excluding transfers from income and expense metrics.
+- Built `DashboardPage` with live summary cards, quick actions, account overview, Recharts charts (6-month Income vs Expenses, Category Donut, Daily Spending Area), spending insights, and recent transactions.
+- Built `AnalyticsPage` with historical month/year selectors, payment method & account breakdowns, highest/lowest spending months, and CSV, Excel (`.xlsx`), and PDF exports.
+- Added integration tests for dashboard, monthly, and yearly analytics calculations.
+
 ## [0.5.0] - 2026-12-25 — Milestone 5: Categories & Monthly Budgets
 - Added `Category`, `Budget`, and `Notification` Mongoose models with strict `userId` isolation.
 - Auto-seeded default categories (`Food`, `Travel`, `Shopping`, `Education`, `Entertainment`, `Healthcare`, `Recharge`, `Bills`, `Personal`, `Investment`, `Other`) on user registration.

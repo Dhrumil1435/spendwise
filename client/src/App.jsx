@@ -13,7 +13,8 @@ import { AccountsPage } from './pages/AccountsPage';
 import { TransactionsPage } from './pages/TransactionsPage';
 import { BudgetsCategoriesPage } from './pages/BudgetsCategoriesPage';
 import { NotificationsPage } from './pages/NotificationsPage';
-import { PlaceholderPage } from './pages/PlaceholderPage';
+import { DashboardPage } from './pages/DashboardPage';
+import { AnalyticsPage } from './pages/AnalyticsPage';
 
 export default function App() {
   return (
@@ -34,22 +35,11 @@ export default function App() {
                 </ProtectedRoute>
               }
             >
-              <Route
-                index
-                element={
-                  <PlaceholderPage
-                    title="Dashboard"
-                    description="Your financial overview will populate as accounts, transactions, and budgets are added."
-                  />
-                }
-              />
+              <Route index element={<DashboardPage />} />
               <Route path="accounts" element={<AccountsPage />} />
               <Route path="transactions" element={<TransactionsPage />} />
               <Route path="budgets" element={<BudgetsCategoriesPage />} />
-              <Route
-                path="analytics"
-                element={<PlaceholderPage title="Analytics & Reports" description="Monthly and yearly reports." />}
-              />
+              <Route path="analytics" element={<AnalyticsPage />} />
               <Route path="notifications" element={<NotificationsPage />} />
               <Route path="settings" element={<ProfileSettingsPage />} />
             </Route>
