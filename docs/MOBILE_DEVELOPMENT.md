@@ -8,7 +8,7 @@ The native SpendWise mobile application (`mobile/`) runs on **Android** and **iO
 
 ## Tech Stack
 
-- **Framework**: React Native + Expo SDK 52 + TypeScript + Expo Router
+- **Framework**: React Native + Expo SDK 58 + TypeScript + Expo Router
 - **Offline Storage**: `expo-sqlite` (`accounts`, `categories`, `transactions`, `budgets`, `notifications`, `sync_queue`, `sync_meta`)
 - **Secure Credentials**: `expo-secure-store` (stores JWT session token & cached user profile securely)
 - **Server State**: TanStack React Query (`@tanstack/react-query`)
@@ -81,5 +81,5 @@ npm --prefix mobile start
 
 ## Expo Go vs. Development Builds
 
-- All dependencies in `mobile/` (`expo-router`, `expo-sqlite`, `expo-secure-store`, `react-native-svg`, `@react-native-community/netinfo`, `@expo/vector-icons`) are **Expo SDK 52 native modules included in Expo Go**, so local development works immediately in Expo Go.
+- All dependencies in `mobile/` (`expo-router`, `expo-sqlite`, `expo-secure-store`, `react-native-svg`, `@react-native-community/netinfo`, `@expo/vector-icons`) are **Expo SDK 58 native modules included in Expo Go**, so local development works immediately in Expo Go.
 - If you later add custom native SDKs outside Expo Go, generate a local development build with `npx expo prebuild` / `npx expo run:android` (Android SDK + JDK) or `npx expo run:ios` (macOS + Xcode).

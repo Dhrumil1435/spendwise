@@ -24,7 +24,7 @@ SpendWise is a complete, offline-first personal finance management system with a
 ## Tech Stack
 
 - **Website (`client/`)**: React 18, Vite, Tailwind CSS, React Router, Recharts, Lucide React, Dexie.js, `vite-plugin-pwa`
-- **Mobile (`mobile/`)**: React Native, Expo SDK 52, TypeScript, Expo Router, `expo-sqlite`, `expo-secure-store`, TanStack Query, NetInfo, `react-native-svg`
+- **Mobile (`mobile/`)**: React Native, Expo SDK 58, TypeScript, Expo Router, `expo-sqlite`, `expo-secure-store`, TanStack Query, NetInfo, `react-native-svg`
 - **Shared Package (`packages/finance-core/`)**: Pure JS + TypeScript definitions for paise math, reports, and brand tokens
 - **Backend (`server/`)**: Node.js, Express.js, Mongoose, Zod, bcryptjs, jsonwebtoken, Helmet, express-rate-limit
 - **Database**: MongoDB (Local MongoDB or MongoDB Atlas development cluster)

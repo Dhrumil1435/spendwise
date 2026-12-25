@@ -2,6 +2,8 @@
 
 All notable milestone changes to **SpendWise** are documented here.
 
+- Upgraded mobile app dependencies to Expo SDK 58 (`expo@58.1.5`, React Native `0.88.2`, React `19.3.0`) for compatibility with Expo Go SDK 58.
+
 ## [1.1.0] - 2026-12-25 — Native Mobile Upgrade (React Native + Expo + Shared Backend)
 - Extracted shared `@spendwise/finance-core` package (`packages/finance-core/`) for integer-paise arithmetic, balance deltas, monthly/yearly reports, budget metrics, and brand design tokens shared across web and mobile.
 - Extended `/api/sync/push` in `server/src/controllers/syncController.js` (non-breaking) to support offline `delete` mutations and in-batch `clientId` -> MongoDB `_id` reference resolution.
