@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 248 64" fill="none" role="img" aria-label="SpendWise Logo">
+  <defs>
+    <linearGradient id="sw-logo-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#059669" />
+      <stop offset="55%" stop-color="#0D9488" />
+      <stop offset="100%" stop-color="#4F46E5" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="6" width="52" height="52" rx="14" fill="url(#sw-logo-bg)" />
+  <path d="M17 26.8C17 21.4 21.4 17 26.8 17H40.5L34.7 22.8H26.8C24.6 22.8 22.8 24.6 22.8 26.8C22.8 29 24.6 30.8 26.8 30.8H33.2C38.6 30.8 43 35.2 43 40.6C43 46 38.6 50.4 33.2 50.4H19.5L25.3 44.6H33.2C35.4 44.6 37.2 42.8 37.2 40.6C37.2 38.4 35.4 36.6 33.2 36.6H26.8C21.4 36.6 17 32.2 17 26.8Z" fill="#FFFFFF" />
+  <circle cx="41" cy="19" r="2.8" fill="#34D399" stroke="#064E3B" stroke-width="1.2" />
+  <text x="68" y="37" font-family="'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif" font-size="25" font-weight="800" letter-spacing="-0.6">
+    <tspan fill="#0F172A">Spend</tspan><tspan fill="#059669">Wise</tspan>
+  </text>
+  <text x="69" y="51" font-family="'Inter', system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="600" letter-spacing="1.4" fill="#64748B">TRACK SMART. SPEND WISE.</text>
+</svg>

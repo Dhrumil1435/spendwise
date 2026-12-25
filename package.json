@@ -1,0 +1,25 @@
+{
+  "name": "spendwise",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SpendWise — Track Smart. Spend Wise. Complete Personal Finance Management Application.",
+  "scripts": {
+    "install:all": "npm install && cd server && npm install && cd ../client && npm install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build:client": "npm --prefix client run build",
+    "test:server": "npm --prefix server test",
+    "test:client": "npm --prefix client test",
+    "test": "npm --prefix server test && npm --prefix client test"
+  },
+  "keywords": [
+    "personal-finance",
+    "fintech",
+    "budgeting",
+    "pwa",
+    "offline-first",
+    "react",
+    "mongodb"
+  ],
+  "license": "MIT"
+}
