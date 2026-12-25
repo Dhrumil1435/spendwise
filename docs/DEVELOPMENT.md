@@ -33,7 +33,7 @@ spendwise/
 ## Persistent Milestone Checklist
 
 - [x] **Milestone 1**: Project foundation, branding, SVG logos, design tokens, Express/React setup, GitHub repo
-- [ ] **Milestone 2**: Authentication & user management (registration, login, logout, reset, profile, isolation)
+- [x] **Milestone 2**: Authentication & user management (registration, login, logout, reset, profile, isolation)
 - [ ] **Milestone 3**: Multi-account management & atomic transfers
 - [ ] **Milestone 4**: Transaction management (income, expense, transfer, search/filter/sort)
 - [ ] **Milestone 5**: Categories & monthly budgets (custom categories, rollover, 75/90/100% alerts)
