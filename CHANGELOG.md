@@ -2,6 +2,12 @@
 
 All notable milestone changes to **SpendWise** are documented here.
 
+## [0.5.0] - 2026-12-25 — Milestone 5: Categories & Monthly Budgets
+- Added `Category`, `Budget`, and `Notification` Mongoose models with strict `userId` isolation.
+- Auto-seeded default categories (`Food`, `Travel`, `Shopping`, `Education`, `Entertainment`, `Healthcare`, `Recharge`, `Bills`, `Personal`, `Investment`, `Other`) on user registration.
+- Implemented `/api/categories` (custom subcategories, archive/preserve history), `/api/budgets` (₹2,000 initial default, category caps, unused-budget rollover, transfer exclusion), and `/api/notifications` (automated 75%, 90%, 100% threshold alerts).
+- Built `BudgetsCategoriesPage` and `NotificationsPage`, plus integration tests verifying ₹2,000/₹1,250 = 62.5% math and alerts.
+
 ## [0.4.0] - 2026-12-25 — Milestone 4: Transaction Management
 - Implemented `/api/transactions` CRUD, search, date/category/account/paymentMethod filtering, amount/date sorting, pagination, and recurring transaction execution.
 - Enforced transfer exclusion from income/expense summaries and idempotency-key deduplication.

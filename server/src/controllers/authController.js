@@ -6,6 +6,7 @@ import { User } from '../models/User.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { clearAuthCookie, setAuthCookie, signAuthToken } from '../middleware/authMiddleware.js';
 import { sendTransactionalEmail } from '../services/emailService.js';
+import { ensureDefaultCategoriesForUser } from '../services/categorySeedService.js';
 import {
   changePasswordSchema,
   deleteAccountSchema,
@@ -40,6 +41,8 @@ export async function register(req, res, next) {
       emailVerificationExpires: new Date(Date.now() + 24 * 60 * 60 * 1000),
       lastLoginAt: new Date(),
     });
+
+    await ensureDefaultCategoriesForUser(user._id);
 
     await sendTransactionalEmail({
       to: user.email,
@@ -209,7 +212,9 @@ export async function forgotPassword(req, res, next) {
       user.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000);
       await user.save();
 
-      await sendTransactionalEmail({
+      await ensureDefaultCategoriesForUser(user._id);
+
+    await sendTransactionalEmail({
         to: user.email,
         subject: 'SpendWise Password Reset',
         text: `Reset URL: ${env.clientUrl}/reset-password?token=${rawToken}`,
@@ -300,6 +305,8 @@ export async function resendVerification(req, res, next) {
     user.emailVerificationTokenHash = hashToken(rawVerifyToken);
     user.emailVerificationExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
     await user.save();
+
+    await ensureDefaultCategoriesForUser(user._id);
 
     await sendTransactionalEmail({
       to: user.email,

@@ -11,6 +11,8 @@ import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { ProfileSettingsPage } from './pages/ProfileSettingsPage';
 import { AccountsPage } from './pages/AccountsPage';
 import { TransactionsPage } from './pages/TransactionsPage';
+import { BudgetsCategoriesPage } from './pages/BudgetsCategoriesPage';
+import { NotificationsPage } from './pages/NotificationsPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 
 export default function App() {
@@ -43,18 +45,12 @@ export default function App() {
               />
               <Route path="accounts" element={<AccountsPage />} />
               <Route path="transactions" element={<TransactionsPage />} />
-              <Route
-                path="budgets"
-                element={<PlaceholderPage title="Budgets & Categories" description="Categories and monthly budgets." />}
-              />
+              <Route path="budgets" element={<BudgetsCategoriesPage />} />
               <Route
                 path="analytics"
                 element={<PlaceholderPage title="Analytics & Reports" description="Monthly and yearly reports." />}
               />
-              <Route
-                path="notifications"
-                element={<PlaceholderPage title="Notifications" description="Budget and sync alerts." />}
-              />
+              <Route path="notifications" element={<NotificationsPage />} />
               <Route path="settings" element={<ProfileSettingsPage />} />
             </Route>
 

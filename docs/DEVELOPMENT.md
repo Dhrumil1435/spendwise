@@ -36,7 +36,7 @@ spendwise/
 - [x] **Milestone 2**: Authentication & user management (registration, login, logout, reset, profile, isolation)
 - [x] **Milestone 3**: Multi-account management & atomic transfers
 - [x] **Milestone 4**: Transaction management (income, expense, transfer, search/filter/sort)
-- [ ] **Milestone 5**: Categories & monthly budgets (custom categories, rollover, 75/90/100% alerts)
+- [x] **Milestone 5**: Categories & monthly budgets (custom categories, rollover, 75/90/100% alerts)
 - [ ] **Milestone 6**: Dashboard & financial analytics (monthly/yearly reports, charts, exports)
 - [ ] **Milestone 7**: Responsive desktop/mobile UI & dark/light themes
 - [ ] **Milestone 8**: Offline PWA, IndexedDB (Dexie.js), sync queue & idempotency

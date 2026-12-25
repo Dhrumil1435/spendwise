@@ -10,6 +10,9 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import authRoutes from './routes/authRoutes.js';
 import accountRoutes from './routes/accountRoutes.js';
 import transactionRoutes from './routes/transactionRoutes.js';
+import categoryRoutes from './routes/categoryRoutes.js';
+import budgetRoutes from './routes/budgetRoutes.js';
+import notificationRoutes from './routes/notificationRoutes.js';
 
 export function createApp() {
   const app = express();
@@ -76,6 +79,9 @@ export function createApp() {
   app.use('/api/auth', authRoutes);
   app.use('/api/accounts', accountRoutes);
   app.use('/api/transactions', transactionRoutes);
+  app.use('/api/categories', categoryRoutes);
+  app.use('/api/budgets', budgetRoutes);
+  app.use('/api/notifications', notificationRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

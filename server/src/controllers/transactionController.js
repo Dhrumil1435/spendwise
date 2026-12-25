@@ -6,6 +6,7 @@ import {
   deleteLedgerTransaction,
   updateLedgerTransaction,
 } from '../services/ledgerService.js';
+import { evaluateBudgetAlerts } from '../services/budgetService.js';
 import { createTransactionSchema, updateTransactionSchema } from '../validators/transactionValidators.js';
 
 function escapeRegex(value) {
@@ -152,6 +153,10 @@ export async function createTransaction(req, res, next) {
       recurringRule,
     });
 
+    if (!deduplicated && transaction.type === 'expense') {
+      await evaluateBudgetAlerts(req.user.id, transaction.date);
+    }
+
     const populated = await Transaction.findById(transaction._id)
       .populate('accountId', 'name type color')
       .populate('destinationAccountId', 'name type color');
@@ -188,6 +193,9 @@ export async function updateTransaction(req, res, next) {
   try {
     const parsed = updateTransactionSchema.parse(req.body);
     const updated = await updateLedgerTransaction(req.user.id, req.params.id, parsed);
+    if (updated.type === 'expense') {
+      await evaluateBudgetAlerts(req.user.id, updated.date);
+    }
     const populated = await Transaction.findById(updated._id)
       .populate('accountId', 'name type color')
       .populate('destinationAccountId', 'name type color');
