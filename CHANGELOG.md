@@ -2,6 +2,12 @@
 
 All notable milestone changes to **SpendWise** are documented here.
 
+## [0.4.0] - 2026-12-25 — Milestone 4: Transaction Management
+- Implemented `/api/transactions` CRUD, search, date/category/account/paymentMethod filtering, amount/date sorting, pagination, and recurring transaction execution.
+- Enforced transfer exclusion from income/expense summaries and idempotency-key deduplication.
+- Built `TransactionsPage` and `TransactionModal` with CSV export, recurring scheduling, and live balance updates.
+- Added integration tests verifying income/expense/transfer math, edit/delete balance rollbacks, search, filters, and user isolation.
+
 ## [0.3.0] - 2026-12-25 — Milestone 3: Multi-Account Management
 - Added `Account` and `Transaction` Mongoose schemas using integer paise (`1 INR = 100 paise`) and strict `userId` isolation.
 - Implemented atomic `ledgerService` balance updates with optional MongoDB transactions and standalone rollback compensation.

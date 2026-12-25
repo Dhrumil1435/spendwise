@@ -10,6 +10,7 @@ import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { ProfileSettingsPage } from './pages/ProfileSettingsPage';
 import { AccountsPage } from './pages/AccountsPage';
+import { TransactionsPage } from './pages/TransactionsPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 
 export default function App() {
@@ -41,10 +42,7 @@ export default function App() {
                 }
               />
               <Route path="accounts" element={<AccountsPage />} />
-              <Route
-                path="transactions"
-                element={<PlaceholderPage title="Transactions" description="Transaction ledger module." />}
-              />
+              <Route path="transactions" element={<TransactionsPage />} />
               <Route
                 path="budgets"
                 element={<PlaceholderPage title="Budgets & Categories" description="Categories and monthly budgets." />}
