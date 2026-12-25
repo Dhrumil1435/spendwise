@@ -2,6 +2,13 @@
 
 All notable milestone changes to **SpendWise** are documented here.
 
+## [0.3.0] - 2026-12-25 — Milestone 3: Multi-Account Management
+- Added `Account` and `Transaction` Mongoose schemas using integer paise (`1 INR = 100 paise`) and strict `userId` isolation.
+- Implemented atomic `ledgerService` balance updates with optional MongoDB transactions and standalone rollback compensation.
+- Built `/api/accounts` CRUD, archive/restore, balance history timeline, and atomic account-to-account transfer endpoints.
+- Built `AccountsPage`, `AccountModal`, `TransferModal`, and `AccountHistoryDrawer` separating investment accounts from spending accounts.
+- Added integration tests for BOB -> Bandhan transfer math, investment account separation, and cross-user isolation.
+
 ## [0.2.0] - 2026-12-25 — Milestone 2: Authentication & User Management
 - Added `User` Mongoose schema with bcrypt password hashing, email verification tokens, password reset tokens, theme/currency/budget preferences, and optional PIN app lock.
 - Implemented `/api/auth` endpoints (`register`, `login`, `logout`, `me`, `profile`, `change-password`, `forgot-password`, `reset-password`, `verify-email`, `resend-verification`, `verify-pin`, `account` cascade deletion).

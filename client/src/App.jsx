@@ -9,6 +9,7 @@ import { RegisterPage } from './pages/RegisterPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { ProfileSettingsPage } from './pages/ProfileSettingsPage';
+import { AccountsPage } from './pages/AccountsPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 
 export default function App() {
@@ -39,10 +40,7 @@ export default function App() {
                   />
                 }
               />
-              <Route
-                path="accounts"
-                element={<PlaceholderPage title="Accounts" description="Multi-account management module." />}
-              />
+              <Route path="accounts" element={<AccountsPage />} />
               <Route
                 path="transactions"
                 element={<PlaceholderPage title="Transactions" description="Transaction ledger module." />}

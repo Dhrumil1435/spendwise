@@ -8,6 +8,7 @@ import { env } from './config/env.js';
 import { sanitizeRequest } from './middleware/sanitize.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import authRoutes from './routes/authRoutes.js';
+import accountRoutes from './routes/accountRoutes.js';
 
 export function createApp() {
   const app = express();
@@ -72,6 +73,7 @@ export function createApp() {
   });
 
   app.use('/api/auth', authRoutes);
+  app.use('/api/accounts', accountRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
