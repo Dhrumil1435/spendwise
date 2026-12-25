@@ -167,4 +167,78 @@ describe('Cloud Synchronization, Conflict Handling & Multi-Device Recovery', () 
     expect(backupRes.body.data.accounts.length).toBe(1);
     expect(backupRes.body.data.transactions.length).toBe(1);
   });
+
+  it('resolves offline clientId account references and syncs offline deletes cleanly', async () => {
+    const batchPush = await request(app)
+      .post('/api/sync/push')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        deviceId: 'mobile-android-1',
+        deviceName: 'Pixel 8',
+        platform: 'android',
+        mutations: [
+          {
+            queueId: 1,
+            entityType: 'account',
+            action: 'create',
+            clientId: 'mob_acc_1',
+            payload: {
+              name: 'Mobile Cash Wallet',
+              type: 'cash',
+              openingBalancePaise: 500000,
+              clientId: 'mob_acc_1',
+            },
+          },
+          {
+            queueId: 2,
+            entityType: 'transaction',
+            action: 'create',
+            clientId: 'mob_tx_1',
+            idempotencyKey: 'idem_mob_tx_1',
+            payload: {
+              type: 'expense',
+              amountPaise: 10000,
+              accountId: 'mob_acc_1',
+              categoryName: 'Food',
+              paymentMethod: 'cash',
+              description: 'Mobile Chai & Snacks',
+              clientId: 'mob_tx_1',
+              idempotencyKey: 'idem_mob_tx_1',
+            },
+          },
+        ],
+      });
+
+    expect(batchPush.status).toBe(200);
+    expect(batchPush.body.data.results.map((r) => r.status)).toEqual(['applied', 'applied']);
+    const createdAccId = batchPush.body.data.results[0].serverId;
+
+    const accAfterCreate = await request(app)
+      .get(`/api/accounts/${createdAccId}`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(accAfterCreate.body.data.account.currentBalancePaise).toBe(490000);
+
+    // Offline delete by clientId restores balance back to ₹5,000
+    const deletePush = await request(app)
+      .post('/api/sync/push')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        deviceId: 'mobile-android-1',
+        mutations: [
+          {
+            queueId: 3,
+            entityType: 'transaction',
+            action: 'delete',
+            clientId: 'mob_tx_1',
+          },
+        ],
+      });
+    expect(deletePush.status).toBe(200);
+    expect(deletePush.body.data.results[0].status).toBe('applied');
+
+    const accAfterDelete = await request(app)
+      .get(`/api/accounts/${createdAccId}`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(accAfterDelete.body.data.account.currentBalancePaise).toBe(500000);
+  });
 });
