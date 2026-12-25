@@ -118,15 +118,25 @@ export function SyncProvider({ children }) {
         setConflicts((prev) => [...detectedConflicts, ...prev].slice(0, 20));
       }
 
-      // Pull fresh cloud records to restore / refresh local IndexedDB cache
-      const [accRes, catRes, txRes] = await Promise.allSettled([
-        api.get('/accounts?includeArchived=true'),
-        api.get('/categories?includeArchived=true'),
-        api.get('/transactions?limit=200'),
-      ]);
-      if (accRes.status === 'fulfilled') await cacheAccounts(user.id, accRes.value.data.data.accounts);
-      if (catRes.status === 'fulfilled') await cacheCategories(user.id, catRes.value.data.data.categories);
-      if (txRes.status === 'fulfilled') await cacheTransactions(user.id, txRes.value.data.data.transactions);
+      // Pull fresh cloud records via /api/sync/pull to restore / refresh local IndexedDB cache
+      try {
+        const pullRes = await api.get(`/sync/pull?deviceId=${encodeURIComponent(deviceId)}&deviceName=${encodeURIComponent(navigator.userAgent.slice(0, 60))}`);
+        const pullData = pullRes.data.data;
+        await Promise.all([
+          cacheAccounts(user.id, pullData.accounts || []),
+          cacheCategories(user.id, pullData.categories || []),
+          cacheTransactions(user.id, (pullData.transactions || []).filter((t) => !t.isDeleted)),
+        ]);
+      } catch {
+        const [accRes, catRes, txRes] = await Promise.allSettled([
+          api.get('/accounts?includeArchived=true'),
+          api.get('/categories?includeArchived=true'),
+          api.get('/transactions?limit=200'),
+        ]);
+        if (accRes.status === 'fulfilled') await cacheAccounts(user.id, accRes.value.data.data.accounts);
+        if (catRes.status === 'fulfilled') await cacheCategories(user.id, catRes.value.data.data.categories);
+        if (txRes.status === 'fulfilled') await cacheTransactions(user.id, txRes.value.data.data.transactions);
+      }
 
       const now = new Date().toISOString();
       setLastSyncAt(now);
@@ -149,9 +159,40 @@ export function SyncProvider({ children }) {
     }
   }, [user?.id, refreshPendingCount]);
 
+  const resolveConflict = useCallback(
+    async (conflict, strategy) => {
+      if (!user?.id) return;
+      const deviceId = await getOrCreateDeviceId();
+      if (strategy === 'keep_server') {
+        await offlineDb.syncQueue.delete(conflict.queueId);
+      } else if (strategy === 'force_client') {
+        await api.post('/sync/push', {
+          deviceId,
+          mutations: [
+            {
+              queueId: conflict.queueId,
+              entityType: conflict.entityType || 'transaction',
+              action: 'update',
+              entityId: conflict.serverId,
+              forceOverwrite: true,
+              payload: conflict.clientRecord,
+            },
+          ],
+        });
+        await offlineDb.syncQueue.delete(conflict.queueId);
+      }
+      setConflicts((prev) => prev.filter((c) => c.queueId !== conflict.queueId));
+      await syncNow();
+    },
+    [user?.id, syncNow]
+  );
+
   useEffect(() => {
     refreshPendingCount();
-  }, [refreshPendingCount]);
+    if (user?.id && navigator.onLine) {
+      syncNow();
+    }
+  }, [refreshPendingCount, syncNow, user?.id]);
 
   useEffect(() => {
     const handleOnline = () => {
@@ -180,6 +221,7 @@ export function SyncProvider({ children }) {
         syncError,
         conflicts,
         setConflicts,
+        resolveConflict,
         syncNow,
         refreshPendingCount,
       }}

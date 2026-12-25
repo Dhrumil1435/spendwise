@@ -1,13 +1,62 @@
-import React, { useState } from 'react';
-import { Shield, Trash2, CheckCircle2, Lock } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Shield, Trash2, CheckCircle2, Lock, Cloud, Download, Upload, RefreshCw, AlertTriangle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { useSync } from '../context/SyncContext';
 import { api, extractApiError } from '../services/api';
 import { paiseToRupees, rupeesToPaise } from '../utils/currency';
 
 export function ProfileSettingsPage() {
   const { user, updateProfile, deleteAccount, setIsLocked } = useAuth();
   const { preference, setPreference } = useTheme();
+  const { syncStatus, pendingCount, lastSyncAt, conflicts, resolveConflict, syncNow } = useSync();
+
+  const [devices, setDevices] = useState([]);
+  const [backupMsg, setBackupMsg] = useState('');
+  const [backupErr, setBackupErr] = useState('');
+
+  useEffect(() => {
+    api
+      .get('/sync/devices')
+      .then((res) => setDevices(res.data.data.devices || []))
+      .catch(() => {});
+  }, [lastSyncAt]);
+
+  const handleDownloadBackup = async () => {
+    setBackupErr('');
+    try {
+      const res = await api.get('/sync/backup');
+      const blob = new Blob([JSON.stringify(res.data.data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `spendwise-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setBackupMsg('JSON backup downloaded.');
+    } catch (err) {
+      setBackupErr(extractApiError(err));
+    }
+  };
+
+  const handleRestoreBackup = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setBackupMsg('');
+    setBackupErr('');
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const res = await api.post('/sync/restore', parsed);
+      const d = res.data.data;
+      setBackupMsg(
+        `Restored ${d.restoredAccounts} accounts, ${d.restoredCategories} categories, ${d.restoredTransactions} transactions, ${d.restoredBudgets} budgets.`
+      );
+      await syncNow();
+    } catch (err) {
+      setBackupErr(extractApiError(err, 'Invalid backup file'));
+    }
+  };
 
   const [name, setName] = useState(user?.name || '');
   const [currency, setCurrency] = useState(user?.currency || 'INR');
@@ -241,6 +290,74 @@ export function ProfileSettingsPage() {
         {pwErr && <p className="text-xs font-medium text-rose-500">{pwErr}</p>}
         <button type="submit" className="sw-btn-secondary">Update Password</button>
       </form>
+
+      {/* Cloud Sync, Devices & Backup/Restore */}
+      <div className="sw-card space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Cloud className="h-4 w-4 text-brand-primary" />
+            <h2 className="text-base font-bold">Cloud Sync & Backup</h2>
+          </div>
+          <button type="button" onClick={syncNow} className="sw-btn-secondary text-xs py-1.5">
+            <RefreshCw className="h-3.5 w-3.5" />
+            Sync Now ({syncStatus}{pendingCount > 0 ? ` · ${pendingCount}` : ''})
+          </button>
+        </div>
+
+        <p className="text-xs text-ink-muted">
+          Last synced: {lastSyncAt ? new Date(lastSyncAt).toLocaleString('en-IN') : 'Not yet synced in this browser'}
+        </p>
+
+        {conflicts.length > 0 && (
+          <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 space-y-3">
+            <div className="flex items-center gap-2 text-xs font-bold text-amber-700 dark:text-amber-300">
+              <AlertTriangle className="h-4 w-4" />
+              <span>Sync Conflicts Detected ({conflicts.length})</span>
+            </div>
+            {conflicts.map((c) => (
+              <div key={c.queueId} className="rounded-lg bg-surface-card p-3 text-xs space-y-2 border border-surface-border">
+                <p className="font-semibold">{c.message}</p>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" onClick={() => resolveConflict(c, 'keep_server')} className="sw-btn-secondary text-xs py-1">
+                    Keep Cloud Version
+                  </button>
+                  <button type="button" onClick={() => resolveConflict(c, 'force_client')} className="sw-btn-primary text-xs py-1">
+                    Overwrite with My Edit
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="flex flex-wrap gap-3">
+          <button type="button" onClick={handleDownloadBackup} className="sw-btn-secondary text-xs">
+            <Download className="h-3.5 w-3.5" />
+            Download JSON Backup
+          </button>
+          <label className="sw-btn-secondary text-xs cursor-pointer">
+            <Upload className="h-3.5 w-3.5" />
+            Restore from Backup
+            <input type="file" accept="application/json" onChange={handleRestoreBackup} className="hidden" />
+          </label>
+        </div>
+        {backupMsg && <p className="text-xs font-medium text-emerald-600">{backupMsg}</p>}
+        {backupErr && <p className="text-xs font-medium text-rose-500">{backupErr}</p>}
+
+        {devices.length > 0 && (
+          <div className="pt-2 border-t border-surface-border space-y-2">
+            <p className="sw-label mb-0">Synced Devices ({devices.length})</p>
+            <div className="space-y-1.5">
+              {devices.map((d) => (
+                <div key={d._id} className="flex justify-between text-xs text-ink-muted">
+                  <span className="truncate max-w-[240px]">{d.deviceName}</span>
+                  <span>{new Date(d.lastSyncAt).toLocaleString('en-IN')}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
 
       {/* Danger Zone */}
       <div className="sw-card border-rose-500/30 space-y-3">

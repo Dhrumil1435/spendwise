@@ -2,6 +2,12 @@
 
 All notable milestone changes to **SpendWise** are documented here.
 
+## [0.9.0] - 2026-12-25 — Milestone 9: Cloud Synchronization & Recovery
+- Added `SyncDevice` Mongoose collection with `(userId, deviceId)` compound uniqueness.
+- Implemented `/api/sync` (`push`, `pull`, `devices`, `backup`, `restore`) with idempotency deduplication, optimistic version conflict detection, and multi-device recovery.
+- Wired `SyncProvider` to `/api/sync/pull` on login/reconnection and added conflict resolution + JSON backup/restore UI in `ProfileSettingsPage`.
+- Added integration tests for offline batch sync, deduplication, stale-version conflict protection, multi-device login recovery, and backup/restore.
+
 ## [0.8.0] - 2026-12-25 — Milestone 8: Offline Functionality & PWA
 - Configured installable PWA manifest and Workbox Service Worker caching via `vite-plugin-pwa`.
 - Built Dexie.js IndexedDB store (`accounts`, `categories`, `transactions`, `budgets`, `syncQueue`, `syncMeta`) strictly scoped by `userId`.

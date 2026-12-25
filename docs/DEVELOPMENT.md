@@ -40,5 +40,5 @@ spendwise/
 - [x] **Milestone 6**: Dashboard & financial analytics (monthly/yearly reports, charts, exports)
 - [x] **Milestone 7**: Responsive desktop/mobile UI & dark/light themes
 - [x] **Milestone 8**: Offline PWA, IndexedDB (Dexie.js), sync queue & idempotency
-- [ ] **Milestone 9**: Cloud synchronization, conflict resolution & multi-device recovery
+- [x] **Milestone 9**: Cloud synchronization, conflict resolution & multi-device recovery
 - [ ] **Milestone 10**: Full testing suite, security audit & final documentation
